@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import { GYM_LEVELS, ACADEMY_COST } from '../../data/game';
+---
+<Base title="Upgrade payback" description="What a gym, academy or stadium upgrade really costs over a Cricket Manager season, and what extra seats need to sell to pay their way.">
+  <p class="lead">Upgrades cost a fee once and upkeep every week. Here's what each one adds up to by the end of the season,
+  and how many extra tickets new seats need to sell to cover themselves.</p>
+
+  <form id="payback-form" onsubmit="return false">
+    <div class="panel">
+      <label style="max-width:16rem">Weeks left in the season <input name="weeks" type="number" min="0" step="1" value="12" /></label>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0">Gym</h3>
+      <div class="form-grid">
+        <label>Current level <select name="gymFrom">{GYM_LEVELS.map((g) => <option value={g.level}>{g.level === 0 ? 'Locked' : g.name}</option>)}</select></label>
+        <label>Upgrade to <select name="gymTo">{GYM_LEVELS.map((g) => <option value={g.level} selected={g.level === 2}>{g.level === 0 ? 'Locked' : `${g.name} (${g.unlocks})`}</option>)}</select></label>
+      </div>
+      <div id="gym-out" class="summary-grid" style="margin-top:0.75rem"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0">Academy</h3>
+      <p class="muted" style="margin-top:0;font-size:0.85rem">Academy fees vary by level. The defaults are an example (the manual quotes $10,000 a week at level 1); take your own numbers from your Academy and Finance pages.</p>
+      <div class="form-grid">
+        <label>Weekly cost now ($) <input name="acNow" type="number" min="0" step="1000" value={ACADEMY_COST} /></label>
+        <label>Weekly cost after upgrade ($) <input name="acAfter" type="number" min="0" step="1000" value={ACADEMY_COST + 5000} /></label>
+        <label>Upgrade fee ($) <input name="acFee" type="number" min="0" step="1000" value="0" /></label>
+      </div>
+      <div id="ac-out" class="summary-grid" style="margin-top:0.75rem"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-top:0">Extra stadium seats</h3>
+      <div class="form-grid">
+        <label>Upgrade fee ($) <input name="seFee" type="number" min="0" step="1000" value="0" /></label>
+        <label>Extra economy seats <input name="seNormal" type="number" min="0" step="100" value="1000" /></label>
+        <label>Extra deluxe seats <input name="seDeluxe" type="number" min="0" step="100" value="0" /></label>
+        <label>Extra luxury seats <input name="seLuxury" type="number" min="0" step="100" value="0" /></label>
+        <label>Extra members seats <input name="seMembers" type="number" min="0" step="100" value="0" /></label>
+        <label>Home matches left <input name="homeMatches" type="number" min="0" step="1" value="7" /></label>
+        <label>New seats sold per match <input name="soldPerMatch" type="number" min="0" step="50" value="600" /></label>
+        <label>Average ticket price ($) <input name="price" type="number" min="0" step="1" value="10" /></label>
+      </div>
+      <div id="seat-out" class="summary-grid" style="margin-top:0.75rem"></div>
+      <p id="seat-note" class="muted"></p>
+    </div>
+  </form>
+
+  <p class="muted">Costs only: the benefits (better training, stronger players, bigger crowds) depend on your squad and fans,
+  which the game doesn't put numbers on. Gym figures come from the manual; see <a href="../../guides/training/">training &amp; gym</a>
+  and <a href="../../guides/ground/">ground &amp; stadium</a>. Enter the ground's upgrade fee from the Ground page.</p>
+
+  <script>
+    import { initPaybackTool } from '../../scripts/payback-ui';
+    initPaybackTool();
+  </script>
+</Base>

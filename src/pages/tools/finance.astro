@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import { DIVISIONS, CUP_ROUNDS, GYM_LEVELS, ACADEMY_COST, GROUNDSMAN_WEEKLY } from '../../data/game';
+const finishes = [1, 2, 3, 4, 5, 6, 7, 8];
+---
+<Base title="Finance calculator" description="Weekly income against costs and a season projection for your Cricket Manager club.">
+  <p class="lead">Fill in what you know from your club's <strong>Finance</strong> and <strong>Ground</strong> pages.
+  Everything updates as you type and is remembered in this browser. The defaults come from the manual;
+  your Finance page is more up to date (academy and staff costs there can be higher), so prefer its figures.</p>
+
+  <form id="finance-form" class="panel" onsubmit="return false">
+    <h3 style="margin-top:0">Leagues &amp; sponsorship</h3>
+    <div class="form-grid">
+      <label>T20 League division
+        <select name="t20Div"><option value="">Not playing</option>{DIVISIONS.map((d, i) => <option value={i} selected={i === 6}>Div {d}</option>)}</select>
+      </label>
+      <label>OD League division
+        <select name="odDiv"><option value="">Not playing</option>{DIVISIONS.map((d, i) => <option value={i} selected={i === 6}>Div {d}</option>)}</select>
+      </label>
+      <label>Sponsorship adjustment (%)
+        <input name="sponsorPct" type="number" min="0" step="5" value="100" />
+      </label>
+      <label>Actual sponsorship per week ($, optional)
+        <input name="sponsorActual" type="number" min="0" step="1000" value="0" />
+      </label>
+      <label>Other weekly income, e.g. tickets ($)
+        <input name="otherIncome" type="number" min="0" step="1000" value="0" />
+      </label>
+    </div>
+    <p class="muted" style="font-size:0.85rem">Best: copy the weekly <strong>Sponsorship</strong> figure from your Finance page into
+    "Actual sponsorship"; it replaces the estimate. Otherwise the estimate uses the manual's base table for your divisions,
+    adds the T20 and OD amounts together (the manual doesn't say whether both are paid), and applies the adjustment percentage
+    for fans, finish and morale.</p>
+
+    <h3>Weekly costs</h3>
+    <div class="form-grid">
+      <label>Player wages per week ($)
+        <input name="wages" type="number" min="0" step="1000" value="250000" />
+      </label>
+      <label>Normal seats <input name="seatsNormal" type="number" min="0" step="100" value="5000" /></label>
+      <label>Deluxe seats <input name="seatsDeluxe" type="number" min="0" step="100" value="0" /></label>
+      <label>Luxury seats <input name="seatsLuxury" type="number" min="0" step="100" value="0" /></label>
+      <label>Members seats <input name="seatsMembers" type="number" min="0" step="100" value="0" /></label>
+      <label>Academy per week ($)
+        <input name="academy" type="number" min="0" step="1000" value={ACADEMY_COST} />
+      </label>
+      <label>Staff salaries per week ($)
+        <input name="staff" type="number" min="0" step="250" value={GROUNDSMAN_WEEKLY} />
+      </label>
+      <label>Gym level
+        <select name="gymLevel">{GYM_LEVELS.map((g) => <option value={g.level}>{g.level === 0 ? 'Locked / none' : `${g.name} ($${g.weekly.toLocaleString('en-US')}/wk)`}</option>)}</select>
+      </label>
+      <label>Other weekly costs ($)
+        <input name="otherCosts" type="number" min="0" step="1000" value="0" />
+      </label>
+    </div>
+    <div class="actions">
+      <button id="btn-wages" type="button" class="secondary">Use wages from my saved squad</button>
+      <span id="wages-status" class="status" role="status"></span>
+    </div>
+
+    <h3>Season</h3>
+    <div class="form-grid">
+      <label>Weeks left in the season
+        <input name="weeks" type="number" min="0" step="1" value="15" />
+      </label>
+      <label>Expected T20 finish
+        <select name="t20Finish">{finishes.map((n) => <option value={n} selected={n === 4}>{n}</option>)}</select>
+      </label>
+      <label>Expected OD finish
+        <select name="odFinish">{finishes.map((n) => <option value={n} selected={n === 4}>{n}</option>)}</select>
+      </label>
+      <label>Cup: furthest round
+        <select name="cupRound"><option value="-1">Not in the Cup</option>{CUP_ROUNDS.map((r, i) => <option value={i}>{r.round}</option>)}</select>
+      </label>
+      <label>Current bank balance ($)
+        <input name="balance" type="number" step="1000" value="0" />
+      </label>
+    </div>
+  </form>
+
+  <section aria-live="polite">
+    <div id="fin-summary" class="summary-grid"></div>
+    <div class="table-wrap"><table id="fin-table"></table></div>
+    <p id="fin-advice" class="callout"></p>
+  </section>
+
+  <p class="muted">Prize money is paid at the end of the season; the projection assumes your weekly figures stay the same until then.
+  See <a href="../../guides/leagues-money/">leagues &amp; money</a> for the full tables.</p>
+
+  <script>
+    import { initFinanceTool } from '../../scripts/finance-ui';
+    initFinanceTool();
+  </script>
+</Base>

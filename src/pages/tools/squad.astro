@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Squad analyser" description="Paste your Cricket Manager squad to get a suggested XI for the pitch and weather, plus training ideas.">
+  <p class="lead">Paste your squad, set the day's conditions, and get a suggested XI, batting order,
+  bowling priorities and a training focus for every player.</p>
+
+  <div class="panel">
+    <label for="squad-input">Your squad</label>
+    <p class="muted" style="margin:0.2rem 0 0.5rem">On your club's <strong>Squad</strong> page, select the whole player table
+    (drag from the first name to the last Fit value), copy, and paste it here. A CSV with a header row works too.</p>
+    <textarea id="squad-input" spellcheck="false" placeholder="Arjun Mehta&#9;28.1&#9;24500&#9;15200&#9;RH&#9;RM&#9;31&#9;78 …"></textarea>
+    <div class="actions">
+      <button id="btn-analyse" type="button">Analyse squad</button>
+      <button id="btn-sample" type="button" class="secondary">Load example squad</button>
+      <button id="btn-clear" type="button" class="secondary">Clear saved squad</button>
+      <span id="parse-status" class="status" role="status"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="form-grid">
+      <label>Format
+        <select id="c-format">
+          <option value="t20">T20</option>
+          <option value="od">One-day (50 overs)</option>
+          <option value="fc">First-class</option>
+        </select>
+      </label>
+      <label>Pitch
+        <select id="c-pitch">
+          <option value="standard">Standard</option>
+          <option value="green">Green</option>
+          <option value="dusty">Dusty</option>
+          <option value="flat">Flat</option>
+        </select>
+      </label>
+      <label>Weather
+        <select id="c-weather">
+          <option value="sunny">Sunny</option>
+          <option value="overcast">Overcast</option>
+          <option value="hot">Hot</option>
+        </select>
+      </label>
+      <label>Leave out players below fitness
+        <input id="c-fit" type="number" min="0" max="100" step="5" value="0" />
+      </label>
+    </div>
+  </div>
+
+  <section id="results" hidden>
+    <h2>Suggested XI</h2>
+    <div id="xi-summary" class="summary-grid"></div>
+    <ul id="xi-notes"></ul>
+    <div class="table-wrap"><table id="xi-table"></table></div>
+
+    <h2>Whole squad</h2>
+    <p class="muted">Click a column heading to sort. Players in the suggested XI have a green edge.</p>
+    <div class="table-wrap"><table id="squad-table"></table></div>
+
+    <h2>Training plan</h2>
+    <p class="muted">A suggested academy focus for each player, grouped by focus. These are rules of thumb based on role,
+    age and skill levels, not game formulas. Experience can't be trained, and players who play a league or Cup match
+    miss the next day's training. See <a href="../../guides/training/">training &amp; gym</a>.</p>
+    <div class="table-wrap"><table id="training-table"></table></div>
+  </section>
+
+  <div class="callout warn">
+    <p><strong>How the suggestion works:</strong> the game doesn't publish its formulas. This tool scores
+    batting from batting skill (plus strength in white-ball games) and bowling from bowling skill, nudged up
+    or down by our own estimates of how the pitch and weather treat seam and spin. Picks one keeper, one
+    all-rounder and the four best bowlers (or the five best bowlers if your squad has no all-rounder), then the five
+    best remaining batters. An all-rounder here means batting and bowling both 40 or more. Use it as a starting point, not a verdict.</p>
+  </div>
+
+  <script>
+    import { initSquadTool } from '../../scripts/squad-ui';
+    initSquadTool();
+  </script>
+</Base>

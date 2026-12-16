@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { FORMATS, STRATEGIES } from '../../lib/bowling';
+import { BOWLING_TYPES } from '../../data/game';
+const defaults = [
+  { name: 'Opening seamer', type: 'RFM' },
+  { name: 'Second seamer', type: 'LMF' },
+  { name: 'Finger spinner', type: 'RFS' },
+  { name: 'Wrist spinner', type: 'LWS' },
+  { name: 'Medium pacer', type: 'RM' },
+];
+---
+<Base title="Bowling planner" description="Compare Cricket Manager bowling strategies phase by phase: who bowls the powerplay, middle and death overs.">
+  <p class="lead">Enter your five bowlers in priority order (B1 first) and see who bowls when under each strategy,
+  split into powerplay, middle and death overs, checked against the day's conditions.</p>
+
+  <form id="bowling-form" class="panel" onsubmit="return false">
+    <div class="form-grid">
+      <label>Format
+        <select name="format">{FORMATS.map((f) => <option value={f.id}>{f.label}</option>)}</select>
+      </label>
+      <label>Strategy
+        <select name="strategy">{STRATEGIES.map((s) => <option value={s.id}>{s.label}</option>)}</select>
+      </label>
+      <label>Pitch
+        <select name="pitch"><option value="standard">Standard</option><option value="green">Green</option><option value="dusty">Dusty</option><option value="flat">Flat</option></select>
+      </label>
+      <label>Weather
+        <select name="weather"><option value="sunny">Sunny</option><option value="overcast">Overcast</option><option value="hot">Hot</option></select>
+      </label>
+    </div>
+    <h3>Bowlers, in priority order</h3>
+    <p class="muted" style="margin-top:0">Drag a bowler by its <span aria-hidden="true">⠿</span> handle onto another to swap them, for example B1 and B3.
+    On a keyboard, focus the handle and use the up and down arrows.</p>
+    <div class="bowler-rows" id="bowler-rows">
+      {defaults.map((d, i) => (
+        <div class="bowler-row" data-slot={i}>
+          <button type="button" class="drag-handle" data-slot={i} aria-label={`Move bowler B${i + 1}: drag onto another bowler, or use the up and down arrows`}>⠿</button>
+          <span class="prio">B{i + 1}</span>
+          <input name={`name${i}`} value={d.name} aria-label={`Bowler ${i + 1} name`} />
+          <select name={`type${i}`} aria-label={`Bowler ${i + 1} type`}>
+            {Object.entries(BOWLING_TYPES).map(([code, t]) => <option value={code} selected={code === d.type}>{code} · {t.label}</option>)}
+          </select>
+        </div>
+      ))}
+    </div>
+    <div class="actions">
+      <button id="btn-from-squad" type="button" class="secondary">Use bowlers from my squad analyser XI</button>
+      <span id="bowling-status" class="status" role="status"></span>
+    </div>
+  </form>
+
+  <h2>Over by over</h2>
+  <p class="muted"><span class="fam seam">seam</span> <span class="fam spin">spin</span> · Thick borders mark the powerplay and death overs.</p>
+  <div id="plan-grid" class="plan-grid" aria-label="Over-by-over plan"></div>
+  <ul id="plan-tips"></ul>
+  <div class="table-wrap"><table id="plan-table"></table></div>
+
+  <h2>All strategies compared</h2>
+  <div class="table-wrap"><table id="compare-table"></table></div>
+
+  <div class="callout warn">
+    <p><strong>A planning aid, not the game's engine.</strong> The sequences follow the manual's description of each strategy;
+    the exact order the game uses may differ slightly. Your match orders page shows the game's own over sequence, and you can
+    change it there over by over. In T20, Sets and Short spells come out the same here, because half a 4-over quota is a 2-over spell.
+    The phase split (powerplay and death) is this site's convention for planning.</p>
+  </div>
+
+  <script>
+    import { initBowlingTool } from '../../scripts/bowling-ui';
+    initBowlingTool();
+  </script>
+</Base>

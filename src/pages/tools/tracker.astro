@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Training tracker" description="Save a snapshot of your Cricket Manager squad each week and see which players improved, and by how much.">
+  <p class="lead">Paste your squad once a week. The tracker keeps each snapshot in this browser and shows
+  how every player's skills have moved since an earlier one, so you can see whose training is paying off.</p>
+
+  <div class="panel">
+    <label for="tracker-input">This week's squad</label>
+    <p class="muted" style="margin:0.2rem 0 0.5rem">Copy the player table from your Squad page, the same way as for the <a href="../squad/">squad analyser</a>.</p>
+    <textarea id="tracker-input" spellcheck="false" placeholder="Arjun Mehta&#9;28.1&#9;24500&#9;15200&#9;RH&#9;RM&#9;31&#9;78 …"></textarea>
+    <div class="actions">
+      <button id="btn-snapshot" type="button">Save snapshot</button>
+      <button id="btn-from-analyser" type="button" class="secondary">Use squad saved in the analyser</button>
+      <span id="tracker-status" class="status" role="status"></span>
+    </div>
+  </div>
+
+  <section id="tracker-results" hidden>
+    <h2>Snapshots</h2>
+    <div class="panel">
+      <div class="form-grid">
+        <label>Compare from <select id="snap-from"></select></label>
+        <label>to <select id="snap-to"></select></label>
+      </div>
+      <div class="actions">
+        <button id="btn-delete" type="button" class="secondary">Delete snapshot</button>
+        <button id="btn-clear-all" type="button" class="secondary">Delete all snapshots</button>
+      </div>
+    </div>
+    <div id="tracker-summary" class="summary-grid"></div>
+    <div class="table-wrap"><table id="tracker-table"></table></div>
+    <p id="tracker-departed" class="muted"></p>
+  </section>
+
+  <p class="muted">Fitness isn't tracked because it moves day to day; see <a href="../../guides/fitness/">fitness &amp; rest</a>.
+  Exp changes come from matches played, not from training, so expect them mostly for players who've been in league and Cup XIs.
+  Players are matched by name. Up to 30 snapshots are kept, and a second snapshot on the same day replaces the first.</p>
+
+  <script>
+    import { initTrackerTool } from '../../scripts/tracker-ui';
+    initTrackerTool();
+  </script>
+</Base>

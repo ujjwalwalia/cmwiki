@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { NAV, QUICK_LINKS } from '../data/nav';
+---
+<Base title="Home">
+  <p class="lead">
+    Plain-English guides and small browser tools for managers playing <a href="https://www.cricketmanager.org">Cricket Manager</a>: read the conditions, pick
+    the right XI, train with a plan and keep the books balanced.
+  </p>
+
+  <div class="callout">
+    <p><strong>New to the game?</strong> Start with the <a href="guides/getting-started/">getting started checklist</a>,
+    and keep the <a href="guides/glossary/">glossary</a> handy for all the abbreviations.</p>
+  </div>
+
+  {NAV.map((group) => (
+    <section>
+      <h2>{group.heading}</h2>
+      <div class="cards">
+        {group.links.map((l) => (
+          <a class="card" href={l.href.slice(1)}>
+            <h3>{l.label}</h3>
+            <p>{l.blurb}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <h2>Quick links</h2>
+  <ul class="quick-links">
+    {QUICK_LINKS.map((q) => <li><a href={q.href} rel="noopener">{q.label} ↗</a></li>)}
+  </ul>
+
+  <div class="callout">
+    <p><strong>Privacy:</strong> the tools run entirely in your browser. Anything you paste is kept
+    in this browser's local storage only, and you can clear it at any time.</p>
+  </div>
+</Base>

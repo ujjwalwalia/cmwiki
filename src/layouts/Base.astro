@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import { GAME_VERSION, CHECKED_ON } from '../data/game';
+import { NAV as nav, QUICK_LINKS } from '../data/nav';
+
+interface Props {
+  title: string;
+  description?: string;
+  frontmatter?: { title: string; description?: string };
+}
+
+const fm = Astro.props.frontmatter;
+const title = fm?.title ?? Astro.props.title;
+const description = fm?.description ?? Astro.props.description ?? 'Unofficial guides and tools for Cricket Manager.';
+const path = Astro.url.pathname;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const active = (href: string) => path.replace(/\/?$/, '/').endsWith(href);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <title>{title === 'Home' ? 'CM Wiki — Cricket Manager helper' : `${title} · CM Wiki`}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={`${base}/`}>
+        <span class="brand-mark" aria-hidden="true">CM</span>
+        <span><strong>CM Wiki</strong><small>a helper for Cricket Manager</small></span>
+      </a>
+    </header>
+    <div class="shell">
+      <nav class="side-nav" aria-label="Site">
+        <details id="site-menu" class="menu-details" open>
+        <summary class="menu-toggle">Menu</summary>
+        <a class:list={['nav-home', { active: path === `${base}/` || path === '/' }]} href={`${base}/`}>Home</a>
+        {nav.map((group) => (
+          <div class="nav-group">
+            <p class="nav-heading">{group.heading}</p>
+            {group.links.map((l) => (
+              <a class:list={{ active: active(l.href) }} href={`${base}${l.href}`}>{l.label}</a>
+            ))}
+          </div>
+        ))}
+        <div class="nav-group">
+          <p class="nav-heading">Quick links</p>
+          {QUICK_LINKS.map((q) => <a href={q.href} rel="noopener">{q.label} ↗</a>)}
+        </div>
+        </details>
+      </nav>
+      <script is:inline>
+        // Menu starts open on wide screens and folded on phones.
+        (function () {
+          var d = document.getElementById('site-menu');
+          var mq = window.matchMedia('(max-width: 760px)');
+          function sync() { d.open = !mq.matches; }
+          sync();
+          // older Safari only has addListener
+          if (mq.addEventListener) mq.addEventListener('change', sync); else mq.addListener(sync);
+        })();
+      </script>
+      <main class="content">
+        <h1>{title}</h1>
+        <slot />
+      </main>
+    </div>
+    <footer class="site-footer">
+      <p>
+        Unofficial fan site. Not affiliated with CricketManager.org. Figures checked against game
+        v{GAME_VERSION}, {CHECKED_ON}. Tools run in your browser; nothing you enter leaves it.
+      </p>
+    </footer>
+  </body>
+</html>

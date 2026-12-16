@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import {
+  DIVISIONS, OD_PRIZES, T20_PRIZES, SPONSORSHIP, CUP_ROUNDS, SEAT_UPKEEP,
+  GROUNDSMAN_WEEKLY, ACADEMY_COST,
+} from '../../data/game';
+
+const k = (n: number) => `$${n}K`;
+const positions = [1, 2, 3, 4, 5, 6, 7, 8];
+const ordinal = (n: number) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'}`;
+---
+<Base title="Leagues & money" description="Formats, divisions, prize money, the Cup, sponsorship and running costs in Cricket Manager.">
+  <p class="lead">
+    Where the money comes from, where it goes, and what each competition is worth. All figures are
+    from the in-game manual; re-check them when a season changes.
+  </p>
+
+  <h2>Formats</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Format</th><th>Overs</th><th>Played in</th></tr></thead>
+      <tbody>
+        <tr><td><strong>T20</strong></td><td>20</td><td>T20 League, friendlies</td></tr>
+        <tr><td><strong>OD</strong> (one-day)</td><td>50</td><td>OD League, friendlies</td></tr>
+        <tr><td><strong>FC</strong> (first-class)</td><td>multi-day</td><td>Competitive FC games, friendlies</td></tr>
+        <tr><td><strong>Youth</strong></td><td>20 or 40</td><td>Youth friendlies</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>You can save a <strong>default lineup</strong> for every format in the game's <strong>Tactics</strong> tab, in the
+  left-hand menu under Management. It lists each format separately (T20, OD and FC for competitive games, plus senior
+  and youth friendlies), each with its own <em>Edit tactics</em> button. The game uses these defaults whenever you
+  haven't set orders for a specific match, so keep them up to date and a missed deadline won't send out a stale XI.</p>
+
+  <h2>The leagues</h2>
+  <p>Both leagues have eight clubs per division, playing each other home and away (14 matches).
+  There are seven divisions, I (top) to VII. The <strong>OD League</strong> carries the most prize money and prestige and
+  does the most for fan growth and morale; the <strong>T20 League</strong> pays 80% of the OD figure.</p>
+
+  <h3>OD League prize money</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Div</th>{positions.map((p) => <th class="num">{ordinal(p)}</th>)}</tr></thead>
+      <tbody>{DIVISIONS.map((d, i) => <tr><td>{d}</td>{OD_PRIZES[i].map((v) => <td class="num">{k(v)}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+
+  <h3>T20 League prize money</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Div</th>{positions.map((p) => <th class="num">{ordinal(p)}</th>)}</tr></thead>
+      <tbody>{DIVISIONS.map((d, i) => <tr><td>{d}</td>{T20_PRIZES[i].map((v) => <td class="num">{k(v)}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+  <p class="muted">Notice how flat the bottom half is: in Division I, 5th to 8th are only $150K apart in the OD League,
+  while 1st to 2nd alone is worth $160K. Pushing for the title pays far more than scrambling from 7th to 6th.</p>
+
+  <h2>Cricket Manager Cup</h2>
+  <p>A knockout for the top 248 clubs. Prize money grows each round, and fans care about it a lot, so a cup run also grows your fan base.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Reached</th><th class="num">Prize</th></tr></thead>
+      <tbody>{CUP_ROUNDS.map((r) => <tr><td>{r.round}</td><td class="num">{k(r.prize)}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>Weekly income: sponsorship</h2>
+  <p>Paid at the start of every week, based on your division in each league. The base figure goes
+  up with more fans, a higher league finish and better morale.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Div</th><th class="num">T20 base / week</th><th class="num">OD base / week</th></tr></thead>
+      <tbody>{DIVISIONS.map((d, i) => <tr><td>{d}</td><td class="num">{k(SPONSORSHIP.t20[i])}</td><td class="num">{k(SPONSORSHIP.od[i])}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>Weekly costs</h2>
+  <ul>
+    <li><strong>Player wages</strong>: set by each player's skills and experience, fixed for the season, paid at the end of the week. Usually your biggest cost.</li>
+    <li><strong>Stadium upkeep</strong> per seat per week: normal ${SEAT_UPKEEP.normal}, deluxe ${SEAT_UPKEEP.deluxe}, luxury ${SEAT_UPKEEP.luxury}, members ${SEAT_UPKEEP.members}. Every seat costs money whether or not it's sold.</li>
+    <li><strong>Staff</strong>: the manual lists a groundsman at ${GROUNDSMAN_WEEKLY} a week. Your Finance page may show more.</li>
+    <li><strong>Academy</strong>: the manual gives ${ACADEMY_COST.toLocaleString('en-US')} at level 1; higher academy levels cost more, so check your Finance page.</li>
+    <li><strong>Gym</strong> (if unlocked): $2,000 / $4,000 / $6,000 a week at levels 1 / 2 / 3. See <a href="../training/">training &amp; gym</a>.</li>
+  </ul>
+
+  <div class="callout">
+    <p>Put your own numbers in the <a href="../../tools/finance/">finance calculator</a> to see your weekly balance and a full-season projection.</p>
+  </div>
+</Base>
