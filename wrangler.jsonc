@@ -1,6 +1,6 @@
 // Cloudflare Workers static-site settings: serve the built Astro site from dist/.
 {
-  "name": "cmwiki",
+  "name": "guide",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist"
