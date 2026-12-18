@@ -60,6 +60,8 @@ a { color: var(--accent); }
 .content p, .content li { max-width: 75ch; }
 
 .site-footer { border-top: 1px solid var(--line); padding: 1rem 1.25rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
+.site-footer p { margin: 0.25rem 0; }
+.site-footer .credit { color: var(--ink); }
 
 table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.92rem; background: var(--panel); }
 th, td { border: 1px solid var(--line); padding: 0.35rem 0.55rem; text-align: left; }
