@@ -73,7 +73,11 @@ const active = (href: string) => path.replace(/\/?$/, '/').endsWith(href);
       <p>
         Unofficial fan site. Not affiliated with CricketManager.org. Figures checked against game
         v{GAME_VERSION}, {CHECKED_ON}. Tools run in your browser; nothing you enter leaves it.
+        Page visits are counted anonymously with Cloudflare Web Analytics (no cookies).
       </p>
     </footer>
+    <!-- Cloudflare Web Analytics -->
+    <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f6d0781fa0e48028a70db8e15a9a9b8"}'></script>
+    <!-- End Cloudflare Web Analytics -->
   </body>
 </html>
