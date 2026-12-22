@@ -1,39 +1,119 @@
 ---
 import Base from '../layouts/Base.astro';
 import { NAV, QUICK_LINKS } from '../data/nav';
+import { PITCHES, WEATHERS, readConditions } from '../lib/conditions';
+
+const tools = NAV.find((g) => g.heading === 'Tools')!;
+const guides = NAV.filter((g) => g !== tools);
+const start = readConditions('dusty', 'sunny');
 ---
 <Base title="Home">
-  <p class="lead">
-    Plain-English guides and small browser tools for managers playing <a href="https://www.cricketmanager.org">Cricket Manager</a>: read the conditions, pick
-    the right XI, train with a plan and keep the books balanced.
-  </p>
+  <section
+    slot="hero" id="ground" class="ground" data-pitch="dusty" data-weather="sunny"
+    style={`--seam-turn:-${start.seamTurn}deg;--spin-turn:${start.spinTurn}deg`}
+  >
+    <div class="ground-copy">
+      <h1>Read the pitch, then pick the side</h1>
+      <p>Plain-English guides and free tools for managers playing <a href="https://www.cricketmanager.org">Cricket Manager</a>.
+      Set the conditions for your next match to see who they favour.</p>
+    </div>
 
-  <div class="callout">
-    <p><strong>New to the game?</strong> Start with the <a href="guides/getting-started/">getting started checklist</a>,
-    and keep the <a href="guides/glossary/">glossary</a> handy for all the abbreviations.</p>
-  </div>
+    <svg class="strip" viewBox="0 0 1000 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="p-grass" width="26" height="22" patternUnits="userSpaceOnUse">
+          <path d="M4 9l1-6M8 10l-1-5M17 20l1-6M21 20l-1-5" stroke="#3f7a35" stroke-width="1.4" fill="none" />
+        </pattern>
+        <pattern id="p-cracks" width="190" height="140" patternUnits="userSpaceOnUse">
+          <path d="M0 34l28 6 14-10 32 12 22-6M74 42l8 26 24 10M106 78l30-6 18 12 36-4M42 30l4-30M154 84l-6 30 12 26M10 112l34-8 20 14" stroke="#7d4a1c" stroke-width="1.5" fill="none" />
+        </pattern>
+      </defs>
+      <rect class="surface" x="20" y="24" width="960" height="152" />
+      <rect class="tex tex-green" x="20" y="24" width="960" height="152" fill="url(#p-grass)" />
+      <rect class="tex tex-dusty" x="20" y="24" width="960" height="152" fill="url(#p-cracks)" />
+      <g class="crease">
+        <path d="M120 24v152M70 40v120M70 40H20M70 160H20M880 24v152M930 40v120M930 40h50M930 160h50" />
+      </g>
+      <g class="stumps">
+        <circle cx="70" cy="90" r="4" /><circle cx="70" cy="100" r="4" /><circle cx="70" cy="110" r="4" />
+        <circle cx="930" cy="90" r="4" /><circle cx="930" cy="100" r="4" /><circle cx="930" cy="110" r="4" />
+      </g>
+      <g class="ball seam">
+        <path d="M120 66L680 92" />
+        <path class="after" d="M680 92L925 97" />
+        <circle cx="680" cy="92" r="7" />
+        <text x="480" y="66">Seam</text>
+      </g>
+      <g class="ball spin">
+        <path d="M120 134L650 110" />
+        <path class="after" d="M650 110L925 101" />
+        <circle cx="650" cy="110" r="7" />
+        <text x="480" y="146">Spin</text>
+      </g>
+    </svg>
 
-  {NAV.map((group) => (
-    <section>
-      <h2>{group.heading}</h2>
-      <div class="cards">
-        {group.links.map((l) => (
-          <a class="card" href={l.href.slice(1)}>
-            <h3>{l.label}</h3>
-            <p>{l.blurb}</p>
-          </a>
-        ))}
+    <div class="reading">
+      <form id="conditions" onsubmit="return false">
+        <fieldset class="choice">
+          <legend>Pitch</legend>
+          {PITCHES.map((p) => (
+            <label><input type="radio" name="pitch" value={p.id} checked={p.id === 'dusty'} /><span>{p.label}</span></label>
+          ))}
+        </fieldset>
+        <fieldset class="choice">
+          <legend>Weather</legend>
+          {WEATHERS.map((w) => (
+            <label><input type="radio" name="weather" value={w.id} checked={w.id === 'sunny'} /><span>{w.label}</span></label>
+          ))}
+        </fieldset>
+      </form>
+      <div class="verdict" aria-live="polite">
+        <h2 id="verdict">{start.verdict}</h2>
+        <p id="plan">{start.plan}</p>
+        <a id="xi-link" class="button" href="tools/squad/?pitch=dusty&weather=sunny">Pick an XI for these conditions</a>
       </div>
-    </section>
-  ))}
+      <dl class="effects">
+        <div class="seam"><dt>Seam bowlers</dt><dd id="fx-seam">{start.seam}</dd></div>
+        <div class="spin"><dt>Spin bowlers</dt><dd id="fx-spin">{start.spin}</dd></div>
+        <div class="bat"><dt>Batting</dt><dd id="fx-bat">{start.bat}</dd></div>
+      </dl>
+    </div>
+  </section>
 
-  <h2>Quick links</h2>
-  <ul class="quick-links">
-    {QUICK_LINKS.map((q) => <li><a href={q.href} rel="noopener">{q.label} ↗</a></li>)}
-  </ul>
+  <p class="welcome"><strong>New to the game?</strong> Start with the <a href="guides/getting-started/">getting started checklist</a>,
+  and keep the <a href="guides/glossary/">glossary</a> open for the abbreviations.</p>
 
-  <div class="callout">
-    <p><strong>Privacy:</strong> the tools run entirely in your browser. Anything you paste is kept
-    in this browser's local storage only, and you can clear it at any time.</p>
-  </div>
+  <section id="tools" class="tools-index">
+    <h2>Tools</h2>
+    <ul>
+      {tools.links.map((l) => (
+        <li><a href={l.href.slice(1)}>{l.label}</a><p>{l.blurb}</p></li>
+      ))}
+    </ul>
+    <p class="muted">Tools run entirely in your browser. Anything you paste stays in this browser's storage, and you can clear it at any time.</p>
+  </section>
+
+  <section id="guides" class="guides-index">
+    <h2>Guides</h2>
+    {guides.map((group) => (
+      <div class="guide-group">
+        <h3>{group.heading}</h3>
+        <ul>
+          {group.links.map((l) => (
+            <li><a href={l.href.slice(1)}>{l.label}</a><p>{l.blurb}</p></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <div class="guide-group">
+      <h3>On the game's site</h3>
+      <ul class="plain">
+        {QUICK_LINKS.map((q) => <li><a href={q.href} rel="noopener">{q.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <script>
+    import { initConditions } from '../scripts/conditions-ui';
+    initConditions();
+  </script>
 </Base>

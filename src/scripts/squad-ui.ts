@@ -153,6 +153,12 @@ export function initSquadTool() {
       fields.format.value = cond.format; fields.pitch.value = cond.pitch;
       fields.weather.value = cond.weather; fields.fit.value = String(cond.minFitness ?? 0);
     }
+    // the home page's conditions picker links here with ?pitch=…&weather=…
+    const params = new URLSearchParams(location.search);
+    for (const f of [fields.pitch, fields.weather]) {
+      const v = params.get(f.id.slice(2));
+      if (v && [...f.options].some((o) => o.value === v)) f.value = v;
+    }
     const saved = JSON.parse(localStorage.getItem(SQUAD_KEY) ?? 'null');
     const restored: Player[] = Array.isArray(saved?.players)
       ? saved.players.map(normalizePlayer).filter((p: Player | null): p is Player => p !== null)

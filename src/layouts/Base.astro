@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/archivo/wght.css';
 import '../styles/global.css';
 import { GAME_VERSION, CHECKED_ON } from '../data/game';
 import { NAV as nav, QUICK_LINKS } from '../data/nav';
@@ -15,6 +17,8 @@ const description = fm?.description ?? Astro.props.description ?? 'Unofficial gu
 const path = Astro.url.pathname;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
+const isHome = title === 'Home';
+
 const active = (href: string) => path.replace(/\/?$/, '/').endsWith(href);
 ---
 <!doctype html>
@@ -26,29 +30,36 @@ const active = (href: string) => path.replace(/\/?$/, '/').endsWith(href);
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <title>{title === 'Home' ? 'CM Wiki — Cricket Manager helper' : `${title} · CM Wiki`}</title>
   </head>
-  <body>
+  <body class:list={{ home: isHome }}>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href={`${base}/`}>
-        <span class="brand-mark" aria-hidden="true">CM</span>
-        <span><strong>CM Wiki</strong><small>a helper for Cricket Manager</small></span>
+        <img src={`${base}/favicon.svg`} alt="" width="32" height="32" />
+        <strong>CM Wiki</strong>
       </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href={`${base}/#tools`}>Tools</a>
+        <a href={`${base}/#guides`}>Guides</a>
+        <a href={`${base}/guides/glossary/`}>Glossary</a>
+      </nav>
     </header>
+    {isHome ? <slot name="hero" /> : <div class="title-band"><h1>{title}</h1></div>}
     <div class="shell">
+      {!isHome && <Fragment>
       <nav class="side-nav" aria-label="Site">
         <details id="site-menu" class="menu-details" open>
         <summary class="menu-toggle">Menu</summary>
-        <a class:list={['nav-home', { active: path === `${base}/` || path === '/' }]} href={`${base}/`}>Home</a>
         {nav.map((group) => (
           <div class="nav-group">
             <p class="nav-heading">{group.heading}</p>
             {group.links.map((l) => (
-              <a class:list={{ active: active(l.href) }} href={`${base}${l.href}`}>{l.label}</a>
+              <a class:list={{ active: active(l.href) }} aria-current={active(l.href) ? 'page' : undefined} href={`${base}${l.href}`}>{l.label}</a>
             ))}
           </div>
         ))}
         <div class="nav-group">
-          <p class="nav-heading">Quick links</p>
-          {QUICK_LINKS.map((q) => <a href={q.href} rel="noopener">{q.label} ↗</a>)}
+          <p class="nav-heading">On the game's site</p>
+          {QUICK_LINKS.map((q) => <a href={q.href} rel="noopener">{q.label}</a>)}
         </div>
         </details>
       </nav>
@@ -63,8 +74,8 @@ const active = (href: string) => path.replace(/\/?$/, '/').endsWith(href);
           if (mq.addEventListener) mq.addEventListener('change', sync); else mq.addListener(sync);
         })();
       </script>
-      <main class="content">
-        <h1>{title}</h1>
+      </Fragment>}
+      <main id="main" class="content">
         <slot />
       </main>
     </div>
