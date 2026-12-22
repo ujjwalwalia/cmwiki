@@ -86,6 +86,13 @@ const active = (href: string) => path.replace(/\/?$/, '/').endsWith(href);
         v{GAME_VERSION}, {CHECKED_ON}. Tools run in your browser; nothing you enter leaves it.
         Page visits are counted anonymously with Cloudflare Web Analytics (no cookies).
       </p>
+      {isHome && (
+        <p>
+          Photos from Unsplash: <a href="https://unsplash.com/photos/wB2_lYjauVI" rel="noopener">sunny</a> by Srinivas Silwer,
+          {' '}<a href="https://unsplash.com/photos/zcLsFdzR5MI" rel="noopener">overcast</a> by Khurshid Dustmurodov,
+          {' '}<a href="https://unsplash.com/photos/Fq5f5h3pk5g" rel="noopener">hot</a> by T (@tanyabarrow).
+        </p>
+      )}
     </footer>
     <!-- Cloudflare Web Analytics -->
     <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f6d0781fa0e48028a70db8e15a9a9b8"}'></script>

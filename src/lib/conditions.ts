@@ -36,14 +36,10 @@ const ADVICE: Record<Pitch, Record<Weather, { verdict: string; plan: string }>> 
 const effect = (w: number) =>
   w > 1.15 ? 'strongly helped' : w > 1.02 ? 'helped' : w < 0.88 ? 'badly hurt' : w < 0.98 ? 'hurt' : 'neutral';
 
-/** Degrees the ball deviates after pitching: about 4 when neutral, none when badly hurt. */
-const turn = (w: number) => Math.round(Math.max(0, (w - 0.84) * 28) * 10) / 10;
-
 export function readConditions(pitch: Pitch, weather: Weather) {
   const w = conditionWeights(pitch, weather);
   return {
     ...ADVICE[pitch][weather],
     seam: effect(w.seam), spin: effect(w.spin), bat: effect(w.bat),
-    seamTurn: turn(w.seam), spinTurn: turn(w.spin),
   };
 }

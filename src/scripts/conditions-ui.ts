@@ -13,10 +13,7 @@ export function initConditions() {
     const pitch = data.get('pitch') as Pitch;
     const weather = data.get('weather') as Weather;
     const r = readConditions(pitch, weather);
-    root.dataset.pitch = pitch;
     root.dataset.weather = weather;
-    root.style.setProperty('--seam-turn', `${-r.seamTurn}deg`);
-    root.style.setProperty('--spin-turn', `${r.spinTurn}deg`);
     set('verdict', r.verdict);
     set('plan', r.plan);
     set('fx-seam', r.seam);

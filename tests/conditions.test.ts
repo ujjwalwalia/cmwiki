@@ -6,7 +6,6 @@ test('conditions: every pitch and weather pair has advice', () => {
   for (const p of PITCHES) for (const w of WEATHERS) {
     const r = readConditions(p.id, w.id);
     assert.ok(r.verdict && r.plan, `${p.id} + ${w.id}`);
-    assert.ok(r.seamTurn >= 0 && r.spinTurn >= 0);
   }
 });
 
