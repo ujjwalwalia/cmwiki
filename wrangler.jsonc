@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // Needed for branch previews (npx wrangler preview); it can stay empty.
+  "previews": {}
 }
